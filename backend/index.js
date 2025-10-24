@@ -1,0 +1,281 @@
+const port = 4000;
+const express = require("express");
+const app = express();
+const mongoose = require("mongoose");
+const jwt = require("jsonwebtoken");
+const multer = require("multer");
+const path = require("path");
+const cors = require("cors");
+const { type } = require("os");
+const { log } = require("console");
+
+// ✅ Added this for auto-increment
+const AutoIncrement = require("mongoose-sequence")(mongoose);
+
+app.use(express.json());
+app.use(cors());
+
+// Database connection with MongoDB
+mongoose.connect("mongodb+srv://aryan2428:aryan12345678@cluster0.qc10e8e.mongodb.net/e-commerce");
+
+// API creation
+app.get("/", (req, res) => {
+    res.send("Express App is Running");
+});
+
+// Image storage engine
+const storage = multer.diskStorage({
+    destination: './upload/images',
+    filename: (req, file, cb) => {
+        return cb(null, `${file.fieldname}_${Date.now()}${path.extname(file.originalname)}`);
+    }
+});
+
+const upload = multer({ storage: storage });
+
+// Static folder to serve images
+app.use('/images', express.static('upload/images'));
+
+// Upload endpoint
+app.post("/upload", upload.single('product'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({
+            success: 0,
+            message: "No file uploaded"
+        });
+    }
+
+    res.json({
+        success: 1,
+        image_url: `http://localhost:${port}/images/${req.file.filename}`
+    });
+});
+
+// ✅ Product Schema with Auto-Increment Plugin
+const ProductSchema = new mongoose.Schema({
+    id: Number,
+    name: {
+        type: String,
+        required: true,
+    },
+    image: {
+        type: String,
+        required: true,
+    },
+    category: {
+        type: String,
+        required: true,
+    },
+    new_price: {
+        type: Number,
+        required: true,
+    },
+    old_price: {
+        type: Number,
+        required: true,
+    },
+    date: {
+        type: Date,
+        default: Date.now,
+    },
+    available: {
+        type: Boolean,
+        default: true,
+    },
+});
+
+// ✅ Attach auto-increment to "id" field
+ProductSchema.plugin(AutoIncrement, { inc_field: 'id' });
+
+const Product = mongoose.model("Product", ProductSchema);
+
+// ✅ Add Product - no need to manually manage id
+app.post('/addproduct', async (req, res) => {
+    const product = new Product({
+        name: req.body.name,
+        image: req.body.image,
+        category: req.body.category,
+        new_price: req.body.new_price,
+        old_price: req.body.old_price,
+    });
+
+    await product.save();
+    console.log("✅ Product saved:", product);
+
+    res.json({
+        success: true,
+        id: product.id, // now auto-generated
+        name: product.name,
+    });
+});
+
+// Delete product by id
+app.post('/removeproduct', async (req, res) => {
+    await Product.findOneAndDelete({ id: req.body.id });
+    console.log("🗑️ Removed product with id:", req.body.id);
+    res.json({
+        success: true,
+        name: req.body.name
+    });
+});
+//create api for getting all product
+
+
+app.get('/allproducts',async(req,res)=>{
+    let products = await Product.find({});
+    console.log("All Products Fetched");
+    res.send(products);
+})
+
+//schema creating for user
+
+const Users=mongoose.model('Users',{
+    name:{
+        type:String
+    },
+    email:{
+        type:String,
+        unique:true,
+    },
+    password:{
+        type:String,
+    },
+    cartData:{
+        type:Object,
+    },
+    date:{
+        type:Date,
+        default:Date.now,
+    }
+})
+
+//creating endpoint for registring the user
+
+app.post('/signup',async(req,res)=>{
+    let check = await Users.findOne({email:req.body.email});
+    if(check){
+        return res.status(400).json({success:false,errors:"existing user found with same email address"})
+    }
+    let cart ={};
+    for (let i = 0; i < 300; i++) {
+        cart[i]=0;
+        
+    }
+    const user=new Users({
+        name:req.body.username,
+        email:req.body.email,
+        password:req.body.password,
+        cartData:cart,
+    })
+
+    await user.save();
+
+    const data={
+        user:{
+            id:user.id
+        }
+    }
+
+    const token = jwt.sign(data,'secret_ecom');
+    res.json({success:true,token})
+
+})
+
+//creating endpoint for user login
+app.post('/login',async(req,res)=>{
+    let user = await Users.findOne({email:req.body.email});
+    if (user) {
+        const passCompare=req.body.password === user.password;
+        if (passCompare) {
+            const data={
+                user:{
+                    id:user._id
+                }
+            }
+            const token = jwt.sign(data,'secret_ecom');
+            res.json({success:true,token});
+        }
+        else{
+            res.json({success:false,errors:"Wrong Password"});
+        }
+    }
+    else{
+        res.json({success:false,errors:"Wrong Email Id"})
+    }
+})
+
+//creating endpoint for new collection data
+app.get('/newcollection',async(req,res)=>{
+    let products = await Product.find({});
+    let newcollection = products.slice(1).slice(-8);
+    console.log("Newcollection fetched");
+    res.send(newcollection);
+})
+
+//creating endpoint for popular in women section
+
+app.get('/popularinwomen',async(req,res)=>{
+    let products = await Product.find({category:"women"});
+    let popular_in_women = products.slice(0,4);
+    console.log("Popular in women fetched");
+    res.send(popular_in_women);
+})
+
+//creating middelware to fetch user
+const fetchUser=async(req,res,next)=>{
+    const token = req.header('auth-token');
+    if (!token) {
+        res.status(401).send({errors:"Please authenticate using valid token"})
+    }
+    else{
+        try{
+            const data = jwt.verify(token,'secret_ecom');
+            req.user=data.user;
+            next();
+
+        } catch (error){
+            res.status(401).send({errors:"please authenticate using a valid token"})
+        }
+    }
+}
+
+//creating end point for adding products in cart
+
+app.post('/addtocart',fetchUser,async(req,res)=>{
+    let userData = await Users.findOne({_id:req.user.id});
+    userData.cartData[req.body.itemId] +=1;
+    await Users.findOneAndUpdate({_id:req.user.id},{cartData:userData.cartData});
+    res.json({ success: true, message: "Item added to cart" });
+
+})
+
+//creating endpoint to remove product from cart
+
+app.post('/removefromcart',fetchUser,async(req,res)=>{
+    console.log("removed",req.body.itemId)
+    let userData = await Users.findOne({_id:req.user.id});
+    if (userData.cartData[req.body.itemId]>0)
+    userData.cartData[req.body.itemId] -=1;
+    await Users.findOneAndUpdate({_id:req.user.id},{cartData:userData.cartData});
+    res.json({ success: true, message: "Item removed from cart" });
+
+})
+
+//creating endpoint to get cartdata
+
+app.post('/getcart', fetchUser, async (req, res) => {
+  try {
+    const user = await Users.findOne({ _id: req.user.id });
+    res.json(user.cartData); // ✅ Must return JSON
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch cart' }); // ✅ Return error in JSON
+  }
+});
+
+
+app.listen(port, (error) => {
+    if (!error)
+        console.log("✅ Server Running on Port " + port);
+    else
+        console.log("❌ Error: " + error);
+});

@@ -1,0 +1,46 @@
+.descriptionbox {
+  width: 100%;
+  margin-top: 30px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.descriptionbox-navigator {
+  display: flex;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+}
+
+.descriptionbox-nav-box {
+  margin-right: 20px;
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 3px solid #007bff; /* Active tab indicator */
+  color: #007bff;
+  transition: all 0.3s ease;
+}
+
+.descriptionbox-nav-box.fade {
+  border-bottom: none;
+  color: #999;
+}
+
+.descriptionbox-nav-box:hover {
+  color: #0056b3;
+}
+
+.descriptionbox-description {
+  font-size: 15px;
+  color: #333;
+  line-height: 1.8;
+  background-color: #fafafa;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.descriptionbox-description p {
+  margin-bottom: 15px;
+}

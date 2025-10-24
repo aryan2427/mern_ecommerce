@@ -1,0 +1,188 @@
+.popular {
+  padding: 60px 40px;
+  background-color: #fdfdfd;
+  text-align: center;
+}
+
+.popular h1 {
+  font-size: 2.5rem;
+  color: #111;
+  margin-bottom: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.popular hr {
+  width: 100px;
+  height: 4px;
+  background-color: #ff4d6d;
+  border: none;
+  margin: 0 auto 40px auto;
+  border-radius: 10px;
+}
+
+.popular-item {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 30px;
+  justify-items: center;
+}
+
+/* Item Card */
+.item {
+  background-color: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  padding: 15px;
+  transition: all 0.3s ease;
+  max-width: 250px;
+  cursor: pointer;
+}
+
+.item:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+}
+
+.item img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.item-name {
+  font-size: 1rem;
+  margin: 10px 0 5px;
+  font-weight: 500;
+}
+
+.item-prices {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.item-prices .new-price {
+  color: #e91e63;
+  font-weight: 600;
+}
+
+.item-prices .old-price {
+  color: #aaa;
+  text-decoration: line-through;
+}
+
+/* ----------- Responsive Styles ----------- */
+
+@media (max-width: 1280px) {
+  .popular h1 {
+    font-size: 2rem;
+  }
+
+  .popular hr {
+    width: 80px;
+  }
+
+  .popular-item {
+    gap: 25px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .popular h1 {
+    font-size: 1.8rem;
+  }
+
+  .popular hr {
+    width: 70px;
+    height: 3px;
+  }
+
+  .popular-item {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (max-width: 800px) {
+  .popular {
+    padding: 40px 20px;
+  }
+
+  .popular h1 {
+    font-size: 1.4rem;
+  }
+
+  .popular hr {
+    width: 60px;
+    height: 3px;
+  }
+
+  .popular-item {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+  }
+
+  .item {
+    max-width: 180px;
+    padding: 12px;
+  }
+
+  .item-name {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 500px) {
+  .popular {
+    padding: 30px 15px;
+  }
+
+  .popular h1 {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+  }
+
+  .popular hr {
+    width: 50px;
+    height: 2.5px;
+    margin-bottom: 30px;
+  }
+
+  .popular-item {
+    grid-template-columns: repeat(2, 1fr); /* <-- 2 columns now */
+    gap: 12px;
+  }
+
+  .item {
+    max-width: 100%;
+    width: 100%;
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .item img {
+    border-radius: 10px;
+  }
+
+  .item-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .item-prices {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .item-prices .new-price {
+    font-size: 0.9rem;
+  }
+
+  .item-prices .old-price {
+    font-size: 0.85rem;
+  }
+}
+
+
